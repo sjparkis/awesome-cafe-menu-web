@@ -7,11 +7,19 @@ export function Home() {
 
   return (
     <>
-      <section className="relative min-h-screen flex items-end pb-20 bg-espresso overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-espresso via-espresso/90 to-terracotta/60" />
+      <section className="relative min-h-screen flex items-center bg-espresso overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center scale-105"
+          style={{
+            backgroundImage: 'url(https://ucshytocvdvcsxpijuns.supabase.co/storage/v1/object/public/menu-images/pexels-beyzaa-279977530-18617717.jpg)',
+            filter: 'grayscale(100%) blur(2px)',
+          }}
+        />
+        <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-          <h1 className="text-[15vw] leading-none font-bold text-cream tracking-tighter">
-            Awesome
+          <h1 className="text-[9vw] leading-[0.95] font-light text-cream tracking-widest">
+            <span className="block">Awesome</span>
+            <span className="block">Coffee</span>
           </h1>
           <p className="text-cream/70 text-xl mt-4 max-w-sm font-light">
             {info.tagline ?? 'Specialty coffee roasted with care.'}
