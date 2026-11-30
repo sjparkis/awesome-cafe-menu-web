@@ -1,154 +1,172 @@
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { MenuItem } from '@/lib/types'
-import { getFlavorLabel } from '@/lib/flavorData'
 
 interface CoverflowCustomProps {
   items: MenuItem[]
   onSelect: (item: MenuItem) => void
+  onClose: () => void
 }
 
-function getTransform(index: number, activeIndex: number, total: number): React.CSSProperties {
-  const offset = index - activeIndex
-  const absOffset = Math.abs(offset)
-
-  if (absOffset > 3) return { display: 'none' }
-
-  const translateX = offset * 160
-  const translateZ = absOffset === 0 ? 0 : -120 - absOffset * 20
-  const rotateY = offset === 0 ? 0 : offset > 0 ? 45 : -45
-  const scale = absOffset === 0 ? 1 : 0.85 - absOffset * 0.05
-  const opacity = absOffset === 0 ? 1 : 1 - absOffset * 0.2
-  const zIndex = total - absOffset
-
-  return {
-    position: 'absolute',
-    left: '50%',
-    top: 0,
-    marginLeft: '-100px',
-    width: '200px',
-    transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
-    opacity,
-    zIndex,
-    transition: 'all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-    cursor: offset === 0 ? 'pointer' : 'pointer',
-  }
-}
-
-export function CoverflowCustom({ items, onSelect }: CoverflowCustomProps) {
+export function CoverflowCustom({ items, onSelect, onClose }: CoverflowCustomProps) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const progressRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-  const go = useCallback(
-    (dir: number) => {
-      setActiveIndex(i => Math.max(0, Math.min(items.length - 1, i + dir)))
-    },
-    [items.length]
-  )
-
-  const handleClick = (index: number) => {
-    if (index === activeIndex) {
-      onSelect(items[index])
-    } else {
-      setActiveIndex(index)
+  useEffect(() => {
+    if (paused || items.length <= 1) return
+    setProgress(0)
+    progressRef.current = setInterval(() => {
+      setProgress(p => p + 0.5)
+    }, 25)
+    intervalRef.current = setInterval(() => {
+      setActiveIndex(i => (i + 1) % items.length)
+      setProgress(0)
+    }, 5000)
+    return () => {
+      clearInterval(intervalRef.current!)
+      clearInterval(progressRef.current!)
     }
-  }
+  }, [paused, items.length, activeIndex])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') go(1)
+      if (e.key === 'ArrowLeft') go(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeIndex])
 
   if (items.length === 0) return null
 
-  const active = items[activeIndex]
+  const go = (dir: number) => {
+    setActiveIndex(i => (i + dir + items.length) % items.length)
+    setProgress(0)
+  }
 
   return (
-    <div className="select-none">
-      <div
-        className="relative overflow-hidden"
-        style={{ perspective: '1200px', height: '300px' }}
+    <div className="fixed inset-0 z-50 overflow-hidden bg-espresso">
+      {/* 진행 바 */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-white/20 z-10">
+        <div
+          className="h-full bg-white transition-none"
+          style={{ width: `${Math.min(progress, 100)}%` }}
+        />
+      </div>
+
+      {/* 카운터 */}
+      <div className="absolute top-6 left-6 z-20 text-white/50 text-xs tracking-widest">
+        {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+      </div>
+
+      {/* 닫기 버튼 */}
+      <button
+        onClick={onClose}
+        className="absolute top-6 right-6 z-20 text-white/70 hover:text-white text-sm tracking-widest"
       >
-        {items.map((item, index) => (
-          <div
-            key={item.id}
-            style={getTransform(index, activeIndex, items.length)}
-            onClick={() => handleClick(index)}
-          >
-            <div className="bg-white border border-espresso/10 overflow-hidden h-full shadow-md">
+        CLOSE ✕
+      </button>
+
+      {/* 카드들 */}
+      <div
+        className="absolute inset-0 flex items-center justify-center"
+        style={{ perspective: '1400px' }}
+      >
+        {items.map((item, index) => {
+          const offset = index - activeIndex
+          const absOffset = Math.abs(offset)
+          if (absOffset > 2) return null
+
+          const isActive = offset === 0
+          const translateX = offset * 55
+          const translateZ = isActive ? 0 : -300 - absOffset * 80
+          const rotateY = offset === 0 ? 0 : offset > 0 ? 38 : -38
+          const scale = isActive ? 1 : 0.78 - absOffset * 0.06
+          const opacity = isActive ? 1 : 0.5 - absOffset * 0.1
+
+          return (
+            <div
+              key={item.id}
+              onClick={() => isActive ? onSelect(item) : go(offset > 0 ? 1 : -1)}
+              className="absolute overflow-hidden shadow-2xl"
+              style={{
+                width: '45vw',
+                height: '70vh',
+                transform: `translateX(${translateX}%) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                opacity,
+                zIndex: items.length - absOffset,
+                transition: 'all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+                cursor: 'pointer',
+              }}
+            >
               {item.image_url ? (
                 <img
                   src={item.image_url}
                   alt={item.name}
-                  className="w-full object-cover"
-                  style={{ height: '180px' }}
+                  className="w-full h-full object-cover"
                   draggable={false}
                 />
               ) : (
-                <div
-                  className="w-full bg-espresso/5 flex items-center justify-center"
-                  style={{ height: '180px' }}
-                >
-                  <span className="text-espresso/20 text-5xl font-bold">{item.name[0]}</span>
+                <div className="w-full h-full bg-espresso/30 flex items-center justify-center">
+                  <span className="text-cream/20 text-8xl font-light">{item.name[0]}</span>
                 </div>
               )}
-              <div className="p-3">
-                <p className="font-semibold text-espresso text-sm truncate">{item.name}</p>
-                {item.price !== null && (
-                  <p className="text-terracotta text-xs mt-0.5">₩{item.price.toLocaleString()}</p>
-                )}
-                {item.flavor_tags.length > 0 && (
-                  <p className="text-espresso/40 text-xs mt-1 truncate">
-                    {item.flavor_tags.slice(0, 2).map(t => getFlavorLabel(t) ?? t).join(' · ')}
+
+              {isActive && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-8">
+                  <p className="text-white/60 text-xs tracking-[0.3em] uppercase mb-2">
+                    탭하여 상세보기
                   </p>
-                )}
-              </div>
+                  <h2 className="text-white text-3xl font-light tracking-wide mb-2">
+                    {item.name}
+                  </h2>
+                  {item.price !== null && (
+                    <p className="text-white/80 text-xl font-light">
+                      ₩{item.price.toLocaleString()}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
-      <div className="flex items-center justify-center gap-6 mt-4">
-        <button
-          onClick={() => go(-1)}
-          disabled={activeIndex === 0}
-          className="w-9 h-9 flex items-center justify-center border border-espresso/20 text-espresso hover:border-espresso disabled:opacity-30 transition-colors"
-          aria-label="이전"
-        >
-          ←
-        </button>
+      {/* 좌우 버튼 */}
+      <button
+        onClick={() => go(-1)}
+        className="absolute left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 flex items-center justify-center text-white/50 hover:text-white text-3xl transition-colors"
+      >
+        ‹
+      </button>
+      <button
+        onClick={() => go(1)}
+        className="absolute right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 flex items-center justify-center text-white/50 hover:text-white text-3xl transition-colors"
+      >
+        ›
+      </button>
 
-        <div className="text-center min-w-[160px]">
-          <p className="font-semibold text-espresso">{active.name}</p>
-          {active.price !== null && (
-            <p className="text-terracotta text-sm">₩{active.price.toLocaleString()}</p>
-          )}
-          {active.flavor_tags.length > 0 && (
-            <p className="text-espresso/50 text-xs mt-0.5">
-              {active.flavor_tags.map(t => getFlavorLabel(t) ?? t).join(' · ')}
-            </p>
-          )}
-        </div>
-
-        <button
-          onClick={() => go(1)}
-          disabled={activeIndex === items.length - 1}
-          className="w-9 h-9 flex items-center justify-center border border-espresso/20 text-espresso hover:border-espresso disabled:opacity-30 transition-colors"
-          aria-label="다음"
-        >
-          →
-        </button>
-      </div>
-
-      <div className="flex justify-center gap-1.5 mt-3">
+      {/* 도트 + 일시정지 */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 z-20">
         {items.map((_, i) => (
           <button
             key={i}
-            onClick={() => setActiveIndex(i)}
-            className={`w-1.5 h-1.5 rounded-full transition-colors ${
-              i === activeIndex ? 'bg-terracotta' : 'bg-espresso/20'
+            onClick={() => { setActiveIndex(i); setProgress(0) }}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              i === activeIndex ? 'w-6 bg-white' : 'w-1.5 bg-white/30'
             }`}
-            aria-label={`${i + 1}번째 아이템`}
           />
         ))}
+        <button
+          onClick={() => setPaused(p => !p)}
+          className="ml-4 text-white/40 hover:text-white text-xs tracking-widest"
+        >
+          {paused ? '▶' : '⏸'}
+        </button>
       </div>
-
-      <p className="text-center text-espresso/30 text-xs mt-2">
-        클릭으로 이동 · 가운데 아이템 클릭으로 상세보기
-      </p>
     </div>
   )
 }

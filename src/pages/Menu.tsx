@@ -7,13 +7,15 @@ import { MenuCard } from '@/components/menu/MenuCard'
 import { MenuModal } from '@/components/menu/MenuModal'
 import { CoverflowVanilla } from '@/components/menu/CoverflowVanilla'
 import { CoverflowCustom } from '@/components/menu/CoverflowCustom'
+import { MenuSlider } from '@/components/menu/MenuSlider'
 
-type ViewMode = 'grid' | 'coverflow-vanilla' | 'coverflow-custom'
+type ViewMode = 'grid' | 'coverflow-vanilla' | 'coverflow-custom' | 'slideshow'
 
 const VIEW_OPTIONS: { mode: ViewMode; label: string }[] = [
   { mode: 'grid', label: 'Grid' },
   { mode: 'coverflow-vanilla', label: 'Coverflow (JS)' },
   { mode: 'coverflow-custom', label: 'Coverflow (CSS)' },
+  { mode: 'slideshow', label: '▶ Slideshow' },
 ]
 
 export function Menu() {
@@ -39,15 +41,18 @@ export function Menu() {
           />
         )}
 
-        <div className="flex gap-1 shrink-0">
+        <div className="flex gap-1 shrink-0 items-center">
           {VIEW_OPTIONS.map(({ mode, label }) => (
             <button
               key={mode}
               onClick={() => setViewMode(mode)}
-              className={`px-3 py-1.5 text-xs font-medium tracking-wide border transition-colors ${
+              disabled={mode === 'slideshow' && items.length === 0}
+              className={`px-3 py-1.5 text-xs font-medium tracking-wide border transition-colors disabled:opacity-30 ${
                 viewMode === mode
                   ? 'bg-espresso text-cream border-espresso'
-                  : 'bg-cream text-espresso border-espresso/20 hover:border-espresso'
+                  : mode === 'slideshow'
+                    ? 'bg-cream text-terracotta border-terracotta hover:bg-terracotta hover:text-cream'
+                    : 'bg-cream text-espresso border-espresso/20 hover:border-espresso'
               }`}
             >
               {label}
@@ -81,13 +86,18 @@ export function Menu() {
             <CoverflowVanilla items={items} onSelect={setSelectedItem} />
           )}
 
-          {viewMode === 'coverflow-custom' && (
-            <CoverflowCustom items={items} onSelect={setSelectedItem} />
-          )}
         </>
       )}
 
       <MenuModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+
+      {viewMode === 'coverflow-custom' && (
+        <CoverflowCustom items={items} onSelect={setSelectedItem} onClose={() => setViewMode('grid')} />
+      )}
+
+      {viewMode === 'slideshow' && (
+        <MenuSlider items={items} onClose={() => setViewMode('grid')} />
+      )}
     </div>
   )
 }
