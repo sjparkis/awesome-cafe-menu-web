@@ -21,7 +21,7 @@ interface OuterLabel {
   x: number
   y: number
   rotation: number
-  anchor: string
+  anchor: 'start' | 'end' | 'middle'
 }
 
 interface FlavorWheelProps {
