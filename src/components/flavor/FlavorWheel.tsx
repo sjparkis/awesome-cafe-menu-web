@@ -29,23 +29,22 @@ interface FlavorWheelProps {
   size?: number
 }
 
-export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProps) {
+export function FlavorWheel({ highlightedIds = [], size = 560 }: FlavorWheelProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const [hoveredLabel, setHoveredLabel] = useState<string | null>(null)
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
 
   const wheelR = size / 2
-  const showOuter = wheelR >= 180
-  const PAD = showOuter ? 90 : 0
+  const PAD = 110
   const svgW = size + PAD * 2
   const svgH = size + PAD * 2
   const cx = svgW / 2
   const cy = svgH / 2
 
-  const R0 = wheelR * 0.15
-  const R1 = wheelR * 0.43
-  const R2 = wheelR * 0.71
-  const R3 = wheelR * 0.93
+  const R0 = wheelR * 0.14
+  const R1 = wheelR * 0.40
+  const R2 = wheelR * 0.68
+  const R3 = wheelR * 0.90
 
   const { segments, outerLabels } = useMemo<{ segments: SegmentData[]; outerLabels: OuterLabel[] }>(() => {
     const segs: SegmentData[] = []
@@ -69,7 +68,7 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
         segs.push({
           id: sub.id, label: sub.label, color: cat.color, fillOpacity: 0.72,
           r1: R1, r2: R2, startAngle: subStart, endAngle: subEnd,
-          showLabel: (subEnd - subStart) >= 12,
+          showLabel: (subEnd - subStart) >= 10,
         })
 
         const itemAngle = subAngle / sub.items.length
@@ -80,23 +79,21 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
 
           segs.push({
             id: item.id, label: item.label, color: cat.color,
-            fillOpacity: 0.5 + (itemIndex % 2) * 0.12,
+            fillOpacity: 0.48 + (itemIndex % 2) * 0.14,
             r1: R2, r2: R3, startAngle: itemStart, endAngle: itemEnd, showLabel: false,
           })
 
-          if (showOuter) {
-            const outerR = R3 + 16
-            const { x, y } = polarToCartesian(cx, cy, outerR, midAngle)
-            const rotation = midAngle > 180 ? midAngle + 90 : midAngle - 90
-            const anchor = midAngle > 180 ? 'end' : 'start'
-            outer.push({ id: item.id, label: item.label, color: cat.color, x, y, rotation, anchor })
-          }
+          const outerR = R3 + 18
+          const { x, y } = polarToCartesian(cx, cy, outerR, midAngle)
+          const rotation = midAngle > 180 ? midAngle + 90 : midAngle - 90
+          const anchor: 'start' | 'end' | 'middle' = midAngle > 180 ? 'end' : 'start'
+          outer.push({ id: item.id, label: item.label, color: cat.color, x, y, rotation, anchor })
         })
       })
     })
 
     return { segments: segs, outerLabels: outer }
-  }, [R0, R1, R2, R3, cx, cy, showOuter])
+  }, [R0, R1, R2, R3, cx, cy])
 
   const handleHover = (id: string | null, label: string | null) => {
     setHoveredLabel(id ? label : null)
@@ -109,7 +106,7 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
   }
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block" style={{ perspective: '900px' }}>
       <svg
         ref={svgRef}
         width={svgW}
@@ -118,10 +115,10 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onMouseMove={e => setMousePos({ x: e.clientX, y: e.clientY })}
+        style={{ overflow: 'visible' }}
         aria-label="Coffee Flavor Wheel"
       >
         <g>
-          {/* SVG SMIL 애니메이션 — cx, cy 기준 정확한 중심 회전 */}
           <animateTransform
             attributeName="transform"
             type="rotate"
@@ -147,27 +144,26 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
               key={`outer-${id}`}
               x={x}
               y={y}
-              fontSize={7}
-              fontWeight="500"
+              fontSize={12}
+              fontWeight="600"
               fill={color}
               textAnchor={anchor}
               dominantBaseline="central"
               transform={`rotate(${rotation}, ${x}, ${y})`}
-              style={{ pointerEvents: 'none', userSelect: 'none' }}
+              style={{ pointerEvents: 'none', userSelect: 'none', letterSpacing: '0.02em' }}
             >
               {label}
             </text>
           ))}
         </g>
 
-        {/* 중앙 원 — 회전하지 않음 */}
         <circle cx={cx} cy={cy} r={R0 - 1} fill="#FAF8F5" />
         <text
           x={cx}
           y={cy}
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize={Math.max(9, R0 * 0.5)}
+          fontSize={Math.max(11, R0 * 0.55)}
           fontWeight="700"
           fill="#2C1A0E"
           style={{ pointerEvents: 'none', userSelect: 'none' }}
@@ -178,8 +174,13 @@ export function FlavorWheel({ highlightedIds = [], size = 400 }: FlavorWheelProp
 
       {hoveredLabel && (
         <div
-          className="fixed z-50 bg-espresso text-cream text-sm px-3 py-1.5 rounded pointer-events-none whitespace-nowrap shadow-lg"
-          style={{ left: mousePos.x + 14, top: mousePos.y - 10 }}
+          className="fixed z-50 bg-espresso text-cream text-sm px-3 py-1.5 pointer-events-none whitespace-nowrap shadow-xl"
+          style={{
+            left: mousePos.x + 14,
+            top: mousePos.y - 10,
+            fontWeight: 500,
+            letterSpacing: '0.05em',
+          }}
         >
           {hoveredLabel}
         </div>

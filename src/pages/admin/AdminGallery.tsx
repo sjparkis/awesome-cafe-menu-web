@@ -14,8 +14,11 @@ export function AdminGallery() {
 
   const handleDelete = async (id: string, imageUrl: string) => {
     if (!confirm('Delete this image?')) return
-    const path = imageUrl.split('/').slice(-2).join('/')
-    await supabase.storage.from('gallery').remove([path])
+    const afterPublic = imageUrl.split('/public/')[1]
+    if (afterPublic) {
+      const [bucket, ...rest] = afterPublic.split('/')
+      await supabase.storage.from(bucket).remove([rest.join('/')])
+    }
     await supabase.from('gallery_images').delete().eq('id', id)
     refetch()
   }

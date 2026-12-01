@@ -11,14 +11,14 @@ export function MenuCard({ item, onClick }: MenuCardProps) {
   return (
     <button
       onClick={() => onClick(item)}
-      className="group text-left bg-white border border-espresso/10 hover:border-espresso/30 transition-all duration-200 overflow-hidden w-full"
+      className="group text-left bg-white border border-espresso/10 hover:border-espresso/30 transition-all duration-200 overflow-hidden w-full flex flex-col"
     >
-      <div className="aspect-[4/3] bg-espresso/5 overflow-hidden">
+      <div className="aspect-[4/3] bg-espresso/5 overflow-hidden shrink-0">
         {item.image_url ? (
           <img
             src={item.image_url}
             alt={item.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="block w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

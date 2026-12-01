@@ -5,6 +5,7 @@ import { useCategories } from '@/hooks/useCategories'
 import { Button } from '@/components/ui/Button'
 import { ImageUpload } from '@/components/admin/ImageUpload'
 import { FlavorTagSelector } from '@/components/admin/FlavorTagSelector'
+import { FlavorWheelSlice } from '@/components/flavor/FlavorWheelSlice'
 import type { MenuItem } from '@/lib/types'
 
 const EMPTY_FORM = {
@@ -155,10 +156,20 @@ export function AdminMenu() {
           </div>
           <div>
             <label className="block text-xs font-semibold text-espresso/60 mb-1.5">Flavor Tags</label>
-            <FlavorTagSelector
-              selected={form.flavor_tags}
-              onChange={tags => setForm(f => ({ ...f, flavor_tags: tags }))}
-            />
+            <div className="flex gap-6 items-start">
+              <div className="flex-1">
+                <FlavorTagSelector
+                  selected={form.flavor_tags}
+                  onChange={tags => setForm(f => ({ ...f, flavor_tags: tags }))}
+                />
+              </div>
+              {form.flavor_tags.length > 0 && (
+                <div className="shrink-0 flex flex-col items-center gap-1">
+                  <p className="text-xs text-espresso/40 tracking-widest">WHEEL PREVIEW</p>
+                  <FlavorWheelSlice highlightedIds={form.flavor_tags} size={180} />
+                </div>
+              )}
+            </div>
           </div>
           <div className="flex gap-3">
             <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>

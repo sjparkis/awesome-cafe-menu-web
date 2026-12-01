@@ -4,9 +4,8 @@ export function Visit() {
   const { info, loading } = useCafeInfo()
 
   const hours = [
-    { day: 'Monday – Friday', time: info.hours_weekday ?? '08:00 – 18:00' },
-    { day: 'Saturday', time: info.hours_saturday ?? '09:00 – 17:00' },
-    { day: 'Sunday', time: info.hours_sunday ?? 'Closed' },
+    { day: 'Monday – Friday', time: info.hours_weekday ?? '8:00 AM – 9:00 PM' },
+    { day: 'Saturday – Sunday', time: info.hours_saturday ?? '10:00 AM – 9:00 PM' },
   ]
 
   return (
@@ -23,7 +22,7 @@ export function Visit() {
           <div className="space-y-10">
             <div>
               <p className="text-xs font-semibold tracking-widest text-espresso/50 mb-3">ADDRESS</p>
-              <p className="text-espresso text-lg">{info.address ?? '123 Coffee Street, Seoul'}</p>
+              <p className="text-espresso text-lg">{info.address ?? '140-1 Cheolsan 2-dong, Gwangmyeong, Gyeonggi-do'}</p>
             </div>
             <div>
               <p className="text-xs font-semibold tracking-widest text-espresso/50 mb-3">HOURS</p>
@@ -36,25 +35,32 @@ export function Visit() {
                 ))}
               </dl>
             </div>
-            {info.phone && (
-              <div>
-                <p className="text-xs font-semibold tracking-widest text-espresso/50 mb-3">PHONE</p>
-                <p className="text-espresso">{info.phone}</p>
-              </div>
-            )}
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-espresso/50 mb-3">PHONE</p>
+              <p className="text-espresso">{info.phone ?? '02-2688-5599'}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-espresso/50 mb-3">INSTAGRAM</p>
+              <a
+                href="https://www.instagram.com/awesome__coffee/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-espresso hover:text-terracotta transition-colors"
+              >
+                @awesome__coffee
+              </a>
+            </div>
           </div>
-          <div className="aspect-video md:aspect-auto bg-espresso/5 flex items-center justify-center min-h-64">
-            {info.map_embed_url ? (
-              <iframe
-                src={info.map_embed_url}
-                className="w-full h-full"
-                allowFullScreen
-                loading="lazy"
-                title="Map"
-              />
-            ) : (
-              <p className="text-espresso/30 text-sm">Map coming soon</p>
-            )}
+          <div className="aspect-video md:aspect-auto min-h-64">
+            <iframe
+              src={info.map_embed_url ?? "https://www.google.com/maps/embed?pb=!1m5!3m3!1m2!1s0x357b62005c3222b5%3A0x510a278d322f9037!2sAwesome%20Coffee%20Roasters!5e0!3m2!1sko!2skr!4v1796095501565!5m2!1sko!2skr"}
+              className="w-full h-full min-h-64"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              title="Awesome Coffee Roasters 지도"
+            />
           </div>
         </div>
       )}
