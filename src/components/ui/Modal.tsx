@@ -5,9 +5,10 @@ interface ModalProps {
   isOpen: boolean
   onClose: () => void
   children: React.ReactNode
+  wide?: boolean
 }
 
-export function Modal({ isOpen, onClose, children }: ModalProps) {
+export function Modal({ isOpen, onClose, children, wide = false }: ModalProps) {
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -26,7 +27,7 @@ export function Modal({ isOpen, onClose, children }: ModalProps) {
         className="absolute inset-0 bg-espresso/40"
         onClick={onClose}
       />
-      <div className="relative z-10 bg-cream max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div className={`relative z-10 bg-cream w-full mx-4 max-h-[90vh] overflow-y-auto ${wide ? 'max-w-6xl' : 'max-w-2xl'}`}>
         {children}
       </div>
     </div>,

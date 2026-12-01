@@ -1,6 +1,8 @@
-import { Link } from 'react-router-dom'
-import { FlavorWheel } from '@/components/flavor/FlavorWheel'
 import { useCafeInfo } from '@/hooks/useCafeInfo'
+
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
 
 export function Home() {
   const { info } = useCafeInfo()
@@ -17,26 +19,26 @@ export function Home() {
         />
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-          <h1 className="text-[9vw] leading-[0.95] font-light text-cream tracking-widest">
-            <span className="block">Awesome</span>
-            <span className="block">Coffee</span>
+          <h1 className="font-light text-cream tracking-widest">
+            <span className="block text-[9vw] leading-none">Awesome</span>
+            <span className="block text-[9vw] leading-none mt-4 ml-[8vw]">Roasters</span>
           </h1>
           <p className="text-cream/70 text-xl mt-4 max-w-sm font-light">
             {info.tagline ?? 'Specialty coffee roasted with care.'}
           </p>
           <div className="flex gap-4 mt-10">
-            <Link
-              to="/menu"
+            <button
+              onClick={() => scrollTo('menu')}
               className="px-7 py-3 font-medium tracking-widest text-sm border border-cream text-cream hover:bg-cream hover:text-espresso transition-colors"
             >
               SEE THE MENU
-            </Link>
-            <Link
-              to="/visit"
+            </button>
+            <button
+              onClick={() => scrollTo('visit')}
               className="px-7 py-3 font-medium tracking-widest text-sm text-cream/70 hover:text-cream transition-colors"
             >
               FIND US
-            </Link>
+            </button>
           </div>
         </div>
       </section>
@@ -53,27 +55,16 @@ export function Home() {
                 'We believe great coffee starts with great relationships — with farmers, with the craft, and with you. Every cup tells a story.'}
             </p>
           </div>
-          <div className="aspect-square bg-espresso/5 flex items-center justify-center">
-            <span className="text-espresso/10 text-8xl font-bold">A</span>
+          <div className="aspect-square overflow-hidden">
+            <img
+              src="/our-story.jpg"
+              alt=""
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </section>
 
-      <section className="py-24 bg-espresso/5">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <p className="text-xs font-semibold tracking-widest text-terracotta mb-4">
-            FLAVOR WHEEL
-          </p>
-          <h2 className="text-4xl font-bold text-espresso mb-4">Explore the Flavors</h2>
-          <p className="text-espresso/60 mb-12 max-w-md mx-auto">
-            Hover over the wheel to discover tasting notes. Click a menu item to see its flavor
-            profile highlighted.
-          </p>
-          <div className="flex justify-center">
-            <FlavorWheel size={480} />
-          </div>
-        </div>
-      </section>
     </>
   )
 }

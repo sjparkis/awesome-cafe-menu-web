@@ -15,6 +15,11 @@ const FIELDS = [
   { key: 'map_embed_url', label: 'Google Maps Embed URL' },
 ]
 
+const SCROLL_OPTIONS = [
+  { value: 'vertical', label: 'Vertical — 위아래 스크롤 (기본)' },
+  { value: 'horizontal', label: 'Horizontal — 좌우 슬라이드' },
+]
+
 export function AdminSettings() {
   const { info, loading, refetch } = useCafeInfo()
   const [draft, setDraft] = useState<Record<string, string>>({})
@@ -25,7 +30,7 @@ export function AdminSettings() {
 
   const handleSave = async () => {
     setSaving(true)
-    const upserts = FIELDS.map(({ key }) => ({
+    const upserts = [...FIELDS, { key: 'scroll_direction' }].map(({ key }) => ({
       key,
       value: getValue(key),
     }))
@@ -48,6 +53,26 @@ export function AdminSettings() {
         </div>
       ) : (
         <div className="bg-white border border-espresso/10 p-6 space-y-5">
+          {/* 스크롤 방향 */}
+          <div>
+            <label className="block text-xs font-semibold text-espresso/60 mb-3">Page Scroll Direction</label>
+            <div className="flex flex-col gap-2">
+              {SCROLL_OPTIONS.map(({ value, label }) => (
+                <label key={value} className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="scroll_direction"
+                    value={value}
+                    checked={(getValue('scroll_direction') || 'vertical') === value}
+                    onChange={() => setDraft(d => ({ ...d, scroll_direction: value }))}
+                    className="accent-terracotta"
+                  />
+                  <span className="text-sm text-espresso">{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          <hr className="border-espresso/10" />
           {FIELDS.map(({ key, label }) => (
             <div key={key}>
               <label className="block text-xs font-semibold text-espresso/60 mb-1.5">{label}</label>

@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 interface FlavorSegmentProps {
   id: string
   label: string
@@ -61,31 +63,44 @@ export function FlavorSegment({
   showLabel,
   onHover,
 }: FlavorSegmentProps) {
+  const [isHovered, setIsHovered] = useState(false)
+
   const d = describeArc(cx, cy, r1, r2, startAngle, endAngle)
   const midAngle = (startAngle + endAngle) / 2
   const midR = r1 + (r2 - r1) * 0.5
   const { x: tx, y: ty } = polarToCartesian(cx, cy, midR, midAngle)
   const textRotation = midAngle > 180 ? midAngle + 90 : midAngle - 90
   const thickness = r2 - r1
-  const fontSize = thickness > 55 ? 11 : 8
+  const fontSize = thickness > 55 ? 13 : thickness > 30 ? 10 : 9
+
+  const rad = ((midAngle - 90) * Math.PI) / 180
+  const liftAmt = (isHovered || isHighlighted) ? 10 : 0
+  const dx = liftAmt * Math.cos(rad)
+  const dy = liftAmt * Math.sin(rad)
 
   return (
     <g
       data-testid={`segment-${id}`}
-      onMouseEnter={() => onHover(id, label)}
-      onMouseLeave={() => onHover(null, null)}
-      style={{ cursor: 'pointer' }}
+      onMouseEnter={() => { setIsHovered(true); onHover(id, label) }}
+      onMouseLeave={() => { setIsHovered(false); onHover(null, null) }}
+      style={{
+        transform: liftAmt > 0 ? `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)` : 'none',
+        transformOrigin: `${cx}px ${cy}px`,
+        transition: 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease',
+        filter: isHovered
+          ? `drop-shadow(${(-dx * 0.6).toFixed(1)}px ${(6 - dy * 0.3).toFixed(1)}px 10px rgba(0,0,0,0.45)) brightness(1.18)`
+          : isHighlighted
+            ? 'brightness(1.25)'
+            : 'none',
+        cursor: 'pointer',
+      }}
     >
       <path
         d={d}
         fill={color}
-        fillOpacity={isHighlighted ? 1 : fillOpacity}
+        fillOpacity={isHovered || isHighlighted ? 1 : fillOpacity}
         stroke="#FAF8F5"
         strokeWidth="1"
-        style={{
-          filter: isHighlighted ? 'brightness(1.25)' : 'none',
-          transition: 'fill-opacity 0.2s ease',
-        }}
       />
       {showLabel && (
         <text
@@ -94,7 +109,7 @@ export function FlavorSegment({
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={fontSize}
-          fontWeight="600"
+          fontWeight="700"
           fill="#FAF8F5"
           transform={`rotate(${textRotation}, ${tx}, ${ty})`}
           style={{ pointerEvents: 'none', userSelect: 'none' }}

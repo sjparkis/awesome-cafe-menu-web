@@ -2,11 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { ProtectedRoute } from './ProtectedRoute'
-import { Home } from '@/pages/Home'
-import { Menu } from '@/pages/Menu'
-import { About } from '@/pages/About'
-import { Gallery } from '@/pages/Gallery'
-import { Visit } from '@/pages/Visit'
+import { MainPage } from '@/pages/MainPage'
 import { AdminLogin } from '@/pages/admin/AdminLogin'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
 import { AdminCategories } from '@/pages/admin/AdminCategories'
@@ -19,11 +15,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <Home /> },
-      { path: 'menu', element: <Menu /> },
-      { path: 'about', element: <About /> },
-      { path: 'gallery', element: <Gallery /> },
-      { path: 'visit', element: <Visit /> },
+      { index: true, element: <MainPage /> },
     ],
   },
   { path: '/admin', element: <AdminLogin /> },
