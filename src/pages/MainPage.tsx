@@ -36,7 +36,7 @@ function NoticeSection() {
 
   return (
     <section className="py-24 bg-cream">
-      <div className="max-w-3xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-6">
         <p className="text-xs font-semibold tracking-widest text-terracotta mb-2">NOTICES</p>
         <h2 className="text-4xl font-bold text-espresso mb-10">Updates</h2>
         {loading ? (
