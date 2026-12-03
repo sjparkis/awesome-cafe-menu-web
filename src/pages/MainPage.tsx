@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import { Home } from './Home'
 import { Menu } from './Menu'
@@ -106,38 +107,48 @@ export function MainPage() {
     setTimeout(() => attempt(5), 100)
   }, [])
 
+  const helmet = (
+    <Helmet>
+      <title>Awesome Roasters — CQI Q그레이더 · SCA AST의 스페셜티 커피 로스터리</title>
+    </Helmet>
+  )
+
   if (isHorizontal) {
     return (
-      <div
-        id="scroll-root"
-        className="flex overflow-x-auto"
-        style={{
-          scrollSnapType: 'x mandatory',
-          scrollBehavior: 'smooth',
-          height: 'calc(100vh - 64px)',
-          WebkitOverflowScrolling: 'touch',
-        }}
-      >
-        {SECTIONS.map(({ id, Component }) => (
-          <div
-            key={id}
-            id={id}
-            style={{
-              minWidth: '100vw',
-              height: '100%',
-              scrollSnapAlign: 'start',
-              overflowY: 'auto',
-            }}
-          >
-            <Component />
-          </div>
-        ))}
-      </div>
+      <>
+        {helmet}
+        <div
+          id="scroll-root"
+          className="flex overflow-x-auto"
+          style={{
+            scrollSnapType: 'x mandatory',
+            scrollBehavior: 'smooth',
+            height: 'calc(100vh - 64px)',
+            WebkitOverflowScrolling: 'touch',
+          }}
+        >
+          {SECTIONS.map(({ id, Component }) => (
+            <div
+              key={id}
+              id={id}
+              style={{
+                minWidth: '100vw',
+                height: '100%',
+                scrollSnapAlign: 'start',
+                overflowY: 'auto',
+              }}
+            >
+              <Component />
+            </div>
+          ))}
+        </div>
+      </>
     )
   }
 
   return (
     <>
+      {helmet}
       {SECTIONS.map(({ id, Component }) => (
         <div key={id} id={id} style={{ scrollMarginTop: '64px' }}>
           <Component />

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useMenu } from '@/hooks/useMenu'
 import { useCafeInfo } from '@/hooks/useCafeInfo'
 import { MenuSlider2 } from '@/components/menu/MenuSlider2'
@@ -22,7 +23,11 @@ export function Slideshow() {
   const bgDuration     = parseInt(info.slideshow2_bg_duration   || '1200', 10)
 
   return (
-    <MenuSlider2
+    <>
+      <Helmet>
+        <title>Menu Slideshow — Awesome Roasters</title>
+      </Helmet>
+      <MenuSlider2
       items={items}
       onClose={() => navigate(-1)}
       textTransition={textTransition}
@@ -30,5 +35,6 @@ export function Slideshow() {
       textDuration={textDuration}
       bgDuration={bgDuration}
     />
+    </>
   )
 }

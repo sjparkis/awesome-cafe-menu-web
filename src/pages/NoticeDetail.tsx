@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import type { Notice } from '@/lib/types'
@@ -40,6 +41,9 @@ export function NoticeDetail() {
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">
+      <Helmet>
+        <title>{notice.title} — Awesome Roasters</title>
+      </Helmet>
       <Link
         to="/#notice"
         className="inline-flex items-center gap-2 text-xs tracking-widest text-espresso/40 hover:text-espresso/70 transition-colors mb-10 uppercase"
