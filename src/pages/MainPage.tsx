@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { Home } from './Home'
 import { Menu } from './Menu'
 import { About } from './About'
@@ -6,6 +7,7 @@ import { Gallery } from './Gallery'
 import { Visit } from './Visit'
 import { useCafeInfo } from '@/hooks/useCafeInfo'
 import { FlavorWheel } from '@/components/flavor/FlavorWheel'
+import { useNotices } from '@/hooks/useNotices'
 
 const CausticsScene = lazy(() =>
   import('@/components/caustics/CausticsScene').then(m => ({ default: m.CausticsScene }))
@@ -29,6 +31,51 @@ function FlavorWheelSection() {
   )
 }
 
+function NoticeSection() {
+  const { notices, loading } = useNotices()
+
+  return (
+    <section className="py-24 bg-cream">
+      <div className="max-w-3xl mx-auto px-6">
+        <p className="text-xs font-semibold tracking-widest text-terracotta mb-2">NOTICES</p>
+        <h2 className="text-4xl font-bold text-espresso mb-10">Updates</h2>
+        {loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-12 bg-espresso/5 animate-pulse" />
+            ))}
+          </div>
+        ) : notices.length === 0 ? (
+          <p className="text-espresso/30 py-12 text-center text-sm">등록된 공지사항이 없습니다.</p>
+        ) : (
+          <ul className="border-t border-espresso/15">
+            {notices.map(notice => (
+              <li key={notice.id}>
+                <Link
+                  to={`/notice/${notice.id}`}
+                  className="flex items-center gap-3 py-4 border-b border-espresso/7 hover:bg-espresso/[0.02] transition-colors px-1"
+                >
+                  {notice.is_pinned && (
+                    <span className="text-[10px] font-bold tracking-wide text-terracotta border border-terracotta px-1.5 py-0.5 shrink-0">
+                      고정
+                    </span>
+                  )}
+                  <span className={`flex-1 text-sm font-medium text-espresso ${notice.is_pinned ? '' : 'pl-[42px]'}`}>
+                    {notice.title}
+                  </span>
+                  <span className="text-xs text-espresso/35 shrink-0">
+                    {new Date(notice.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
 const SECTIONS = [
   { id: 'home', Component: Home },
   { id: 'menu', Component: Menu },
@@ -36,12 +83,28 @@ const SECTIONS = [
   { id: 'flavorwheel', Component: FlavorWheelSection },
   { id: 'gallery', Component: Gallery },
   { id: 'visit', Component: Visit },
+  { id: 'notice', Component: NoticeSection },
   { id: 'experience', Component: () => <Suspense fallback={<div className="h-screen bg-espresso" />}><CausticsScene /></Suspense> },
 ]
 
 export function MainPage() {
   const { info } = useCafeInfo()
   const isHorizontal = info.scroll_direction === 'horizontal'
+
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash) return
+    const id = hash.slice(1)
+    const attempt = (tries: number) => {
+      const el = document.getElementById(id)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+      } else if (tries > 0) {
+        setTimeout(() => attempt(tries - 1), 150)
+      }
+    }
+    setTimeout(() => attempt(5), 100)
+  }, [])
 
   if (isHorizontal) {
     return (

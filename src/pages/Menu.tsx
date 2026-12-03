@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { MenuItem } from '@/lib/types'
 import { useCategories } from '@/hooks/useCategories'
 import { useMenu } from '@/hooks/useMenu'
@@ -32,7 +33,7 @@ export function Menu() {
         <h1 className="text-5xl font-bold text-espresso">Menu</h1>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${viewMode === 'coverflow-vanilla' ? 'mb-3' : 'mb-10'}`}>
         {!catLoading && (
           <CategoryTabs
             categories={categories}
@@ -58,6 +59,12 @@ export function Menu() {
               {label}
             </button>
           ))}
+          <Link
+            to="/slideshow"
+            className="px-3 py-1.5 text-xs font-medium tracking-wide border transition-colors bg-cream text-terracotta border-terracotta hover:bg-terracotta hover:text-cream"
+          >
+            ▶ Slideshow 2
+          </Link>
         </div>
       </div>
 

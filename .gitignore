@@ -9,3 +9,5 @@ dist/
 *.swp
 supabase/.temp/
 .env*
+.sql
+supabase/
