@@ -29,3 +29,17 @@ export interface CafeInfo {
   key: string
   value: string
 }
+
+export interface Notice {
+  id: string
+  title: string
+  content: string
+  category: string
+  is_active: boolean
+  is_pinned: boolean
+  is_banner: boolean
+  banner_color: string
+  expires_at: string | null
+  created_at: string
+  updated_at: string
+}

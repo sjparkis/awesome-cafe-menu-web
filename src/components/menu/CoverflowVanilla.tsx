@@ -34,28 +34,28 @@ export function CoverflowVanilla({ items, onSelect }: CoverflowVanillaProps) {
   if (items.length === 0) return null
 
   return (
-    <div className="overflow-hidden py-8" style={{ perspective: '1200px' }}>
+    <div className="overflow-hidden pb-8" style={{ perspective: '1200px' }}>
       <div
         ref={containerRef}
         className="relative"
-        style={{ height: '320px' }}
+        style={{ height: '480px' }}
       >
         {items.map((item) => (
           <div
             key={item.id}
             id={item.id}
-            style={{ width: '200px', height: '280px', display: 'inline-block', cursor: 'pointer' }}
+            style={{ width: '280px', height: '420px', display: 'inline-block', cursor: 'pointer' }}
             className="bg-white border border-espresso/10 overflow-hidden"
           >
             {item.image_url ? (
               <img
                 src={item.image_url}
                 alt={item.name}
-                style={{ width: '100%', height: '180px', objectFit: 'cover', pointerEvents: 'none' }}
+                style={{ width: '100%', height: '300px', objectFit: 'cover', pointerEvents: 'none' }}
               />
             ) : (
               <div
-                style={{ width: '100%', height: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: '100%', height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 className="bg-espresso/5"
               >
                 <span className="text-espresso/20 text-5xl font-bold">{item.name[0]}</span>
@@ -75,9 +75,7 @@ export function CoverflowVanilla({ items, onSelect }: CoverflowVanillaProps) {
           </div>
         ))}
       </div>
-      <p className="text-center text-espresso/30 text-xs mt-2">
-        드래그 · 스크롤 · 키보드 ← → 로 탐색 · 클릭으로 선택
-      </p>
+
     </div>
   )
 }

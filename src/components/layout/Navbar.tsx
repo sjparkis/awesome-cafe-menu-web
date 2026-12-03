@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 const NAV_LINKS = [
   { id: 'menu', label: 'MENU' },
   { id: 'about', label: 'ABOUT' },
   { id: 'gallery', label: 'GALLERY' },
   { id: 'visit', label: 'VISIT' },
+  { id: 'notice', label: 'NOTICE' },
 ]
 
 function scrollToSection(id: string) {
@@ -20,9 +22,20 @@ function scrollToSection(id: string) {
 
 export function Navbar() {
   const [activeSection, setActiveSection] = useState('home')
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isMainPage = location.pathname === '/'
+
+  const handleNavClick = (id: string) => {
+    if (isMainPage) {
+      scrollToSection(id)
+    } else {
+      navigate(`/#${id}`)
+    }
+  }
 
   useEffect(() => {
-    const ids = ['home', 'menu', 'about', 'flavorwheel', 'gallery', 'visit']
+    const ids = ['home', 'menu', 'about', 'flavorwheel', 'gallery', 'visit', 'notice']
     const root = document.getElementById('scroll-root')
 
     const observer = new IntersectionObserver(
@@ -50,18 +63,18 @@ export function Navbar() {
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-espresso/10">
       <nav className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <button
-          onClick={() => scrollToSection('home')}
+          onClick={() => handleNavClick('home')}
           className="font-light text-xl tracking-widest text-espresso hover:text-terracotta transition-colors"
         >
           AWESOME
         </button>
-        <ul className="flex gap-8">
+        <ul className="flex gap-8 items-center">
           {NAV_LINKS.map(({ id, label }) => (
             <li key={id}>
               <button
-                onClick={() => scrollToSection(id)}
+                onClick={() => handleNavClick(id)}
                 className={`text-sm tracking-widest transition-colors ${
-                  activeSection === id ? 'text-terracotta' : 'text-espresso hover:text-terracotta'
+                  isMainPage && activeSection === id ? 'text-terracotta' : 'text-espresso hover:text-terracotta'
                 }`}
               >
                 {label}
