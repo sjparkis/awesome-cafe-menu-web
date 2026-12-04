@@ -33,16 +33,8 @@ export function Menu() {
         <h1 className="text-5xl font-bold text-espresso">Menu</h1>
       </div>
 
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${viewMode === 'coverflow-vanilla' ? 'mb-3' : 'mb-10'}`}>
-        {!catLoading && (
-          <CategoryTabs
-            categories={categories}
-            activeId={activeCategoryId}
-            onChange={setActiveCategoryId}
-          />
-        )}
-
-        <div className="flex gap-1 shrink-0 items-center">
+      <div className={`flex flex-col gap-3 ${viewMode === 'coverflow-vanilla' ? 'mb-3' : 'mb-10'}`}>
+        <div className="flex flex-wrap gap-1 items-center justify-end">
           {VIEW_OPTIONS.map(({ mode, label }) => (
             <button
               key={mode}
@@ -66,6 +58,14 @@ export function Menu() {
             ▶ Slideshow 2
           </Link>
         </div>
+
+        {!catLoading && (
+          <CategoryTabs
+            categories={categories}
+            activeId={activeCategoryId}
+            onChange={setActiveCategoryId}
+          />
+        )}
       </div>
 
       {itemsLoading ? (
