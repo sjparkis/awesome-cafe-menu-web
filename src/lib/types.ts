@@ -30,6 +30,30 @@ export interface CafeInfo {
   value: string
 }
 
+export interface Certification {
+  id: string
+  issuing_body: string
+  credential: string
+  holder: string | null
+  valid_from: string | null
+  valid_to: string | null
+  description: string | null
+  image_url: string | null
+  sort_order: number
+  is_active: boolean
+  created_at: string
+}
+
+export interface Video {
+  id: string
+  youtube_url: string
+  title: string | null
+  is_hero: boolean
+  is_active: boolean
+  sort_order: number
+  created_at: string
+}
+
 export interface Notice {
   id: string
   title: string

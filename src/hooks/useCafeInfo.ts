@@ -10,8 +10,8 @@ export function useCafeInfo() {
     supabase
       .from('cafe_info')
       .select('*')
-      .then(({ data }) => {
-        if (data) {
+      .then(({ data, error }) => {
+        if (!error && data) {
           setInfo(Object.fromEntries(data.map(({ key, value }: { key: string; value: string }) => [key, value])))
         }
         setLoading(false)

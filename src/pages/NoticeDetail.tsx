@@ -18,8 +18,8 @@ export function NoticeDetail() {
       .eq('id', id)
       .eq('is_active', true)
       .maybeSingle()
-      .then(({ data }) => {
-        if (!data) navigate('/#notice', { replace: true })
+      .then(({ data, error }) => {
+        if (error || !data) navigate('/#notice', { replace: true })
         else setNotice(data)
         setLoading(false)
       })

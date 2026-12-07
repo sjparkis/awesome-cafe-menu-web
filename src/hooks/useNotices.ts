@@ -15,8 +15,8 @@ export function useNotices() {
       .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
       .order('is_pinned', { ascending: false })
       .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        setNotices(data ?? [])
+      .then(({ data, error }) => {
+        if (!error) setNotices(data ?? [])
         setLoading(false)
       })
   }
@@ -37,8 +37,8 @@ export function useAllNotices() {
       .select('*')
       .order('is_pinned', { ascending: false })
       .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        setNotices(data ?? [])
+      .then(({ data, error }) => {
+        if (!error) setNotices(data ?? [])
         setLoading(false)
       })
   }
@@ -61,8 +61,8 @@ export function useActiveBanner() {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
-      .then(({ data }) => {
-        setBanner(data ?? null)
+      .then(({ data, error }) => {
+        if (!error) setBanner(data ?? null)
       })
   }, [])
 

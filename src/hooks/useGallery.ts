@@ -12,8 +12,8 @@ export function useGallery() {
       .from('gallery_images')
       .select('*')
       .order('display_order')
-      .then(({ data }) => {
-        setImages(data ?? [])
+      .then(({ data, error }) => {
+        if (!error) setImages(data ?? [])
         setLoading(false)
       })
   }

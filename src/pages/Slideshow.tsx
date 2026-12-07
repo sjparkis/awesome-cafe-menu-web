@@ -1,3 +1,4 @@
+import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useMenu } from '@/hooks/useMenu'
@@ -18,23 +19,23 @@ export function Slideshow() {
   }
 
   const textTransition = (info.slideshow2_text_transition as 'fade' | 'slide-horizontal' | 'slide-vertical' | 'mixed') || 'fade'
-  const bgTransition   = (info.slideshow2_bg_transition   as 'fade' | 'slide-horizontal' | 'slide-vertical' | 'mixed') || 'fade'
-  const textDuration   = parseInt(info.slideshow2_text_duration || '800', 10)
-  const bgDuration     = parseInt(info.slideshow2_bg_duration   || '1200', 10)
+  const bgTransition = (info.slideshow2_bg_transition as 'fade' | 'slide-horizontal' | 'slide-vertical' | 'mixed') || 'fade'
+  const textDuration = parseInt(info.slideshow2_text_duration || '800', 10)
+  const bgDuration = parseInt(info.slideshow2_bg_duration || '1200', 10)
 
   return (
-    <>
+    <React.Fragment>
       <Helmet>
         <title>Menu Slideshow — Awesome Roasters</title>
       </Helmet>
       <MenuSlider2
-      items={items}
-      onClose={() => navigate(-1)}
-      textTransition={textTransition}
-      bgTransition={bgTransition}
-      textDuration={textDuration}
-      bgDuration={bgDuration}
-    />
-    </>
+        items={items}
+        onClose={() => navigate(-1)}
+        textTransition={textTransition}
+        bgTransition={bgTransition}
+        textDuration={textDuration}
+        bgDuration={bgDuration}
+      />
+    </React.Fragment>
   )
 }

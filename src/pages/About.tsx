@@ -1,7 +1,102 @@
+import { useState } from 'react'
 import { useCafeInfo } from '@/hooks/useCafeInfo'
+import { useCertifications } from '@/hooks/useCertifications'
+import type { Certification } from '@/lib/types'
+
+function CertificationCarousel({ items }: { items: Certification[] }) {
+  const [idx, setIdx] = useState(0)
+  const cert = items[idx]
+
+  if (!cert) return null
+
+  return (
+    <div className="mt-20">
+      <div className="flex items-center justify-between mb-8">
+        <p className="text-xs font-semibold tracking-widest text-terracotta">CERTIFICATION</p>
+        {items.length > 1 && (
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setIdx(i => (i - 1 + items.length) % items.length)}
+              className="w-8 h-8 flex items-center justify-center border border-espresso/20 text-espresso/50 hover:border-espresso hover:text-espresso transition-colors"
+            >
+              ‹
+            </button>
+            <span className="text-xs text-espresso/40 tracking-widest">
+              {String(idx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+            </span>
+            <button
+              onClick={() => setIdx(i => (i + 1) % items.length)}
+              className="w-8 h-8 flex items-center justify-center border border-espresso/20 text-espresso/50 hover:border-espresso hover:text-espresso transition-colors"
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          {cert.image_url ? (
+            <img
+              src={cert.image_url}
+              alt={cert.credential}
+              className="w-full border border-espresso/10 shadow-sm"
+            />
+          ) : (
+            <div className="w-full aspect-[4/3] bg-espresso/5 flex items-center justify-center">
+              <span className="text-espresso/20 text-sm tracking-widest">NO IMAGE</span>
+            </div>
+          )}
+        </div>
+        <div className="space-y-6">
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">ISSUING BODY</p>
+            <p className="text-espresso font-medium">{cert.issuing_body}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">CREDENTIAL</p>
+            <p className="text-espresso font-medium">{cert.credential}</p>
+          </div>
+          {cert.holder && (
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">HOLDER</p>
+              <p className="text-espresso font-medium">{cert.holder}</p>
+            </div>
+          )}
+          {(cert.valid_from || cert.valid_to) && (
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">VALID</p>
+              <p className="text-espresso font-medium">
+                {[cert.valid_from, cert.valid_to].filter(Boolean).join(' — ')}
+              </p>
+            </div>
+          )}
+          {cert.description && (
+            <p className="text-espresso/60 leading-relaxed text-sm pt-2">{cert.description}</p>
+          )}
+        </div>
+      </div>
+
+      {items.length > 1 && (
+        <div className="flex justify-center gap-2 mt-8">
+          {items.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setIdx(i)}
+              className={`w-1.5 h-1.5 rounded-full transition-all ${
+                i === idx ? 'bg-espresso w-4' : 'bg-espresso/20'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function About() {
   const { info, loading } = useCafeInfo()
+  const { certifications, loading: certLoading } = useCertifications()
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-16">
@@ -47,39 +142,9 @@ export function About() {
             </div>
           </div>
 
-          <div className="mt-20">
-            <p className="text-xs font-semibold tracking-widest text-terracotta mb-8">CERTIFICATION</p>
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <img
-                  src="/certificate-cqi.jpg"
-                  alt="CQI Q Processing Level 2 Robusta Professional — Sarang Lee"
-                  className="w-full border border-espresso/10 shadow-sm"
-                />
-              </div>
-              <div className="space-y-6">
-                <div>
-                  <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">ISSUING BODY</p>
-                  <p className="text-espresso font-medium">Coffee Quality Institute (CQI)</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">CREDENTIAL</p>
-                  <p className="text-espresso font-medium">Q Processing Level 2 Robusta Professional</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">HOLDER</p>
-                  <p className="text-espresso font-medium">Sarang Lee</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold tracking-widest text-espresso/40 mb-2">VALID</p>
-                  <p className="text-espresso font-medium">March 1, 2025 — March 1, 2028</p>
-                </div>
-                <p className="text-espresso/60 leading-relaxed text-sm pt-2">
-                  The CQI Q Processing certification recognizes advanced expertise in Robusta coffee processing — from cherry selection and fermentation to drying and milling. Awarded after rigorous examination at the Filipino Coffee Institute under instructor Johan Kwe, this credential reflects our commitment to quality at every stage of the coffee journey.
-                </p>
-              </div>
-            </div>
-          </div>
+          {!certLoading && certifications.length > 0 && (
+            <CertificationCarousel items={certifications} />
+          )}
         </>
       )}
     </div>
