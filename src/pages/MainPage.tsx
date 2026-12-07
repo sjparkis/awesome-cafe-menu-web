@@ -9,6 +9,7 @@ import { Visit } from './Visit'
 import { useCafeInfo } from '@/hooks/useCafeInfo'
 import { FlavorWheel } from '@/components/flavor/FlavorWheel'
 import { useNotices } from '@/hooks/useNotices'
+import { VideoSection } from '@/components/video/VideoSection'
 
 const CausticsScene = lazy(() =>
   import('@/components/caustics/CausticsScene').then(m => ({ default: m.CausticsScene }))
@@ -83,6 +84,7 @@ const SECTIONS = [
   { id: 'about', Component: About },
   { id: 'flavorwheel', Component: FlavorWheelSection },
   { id: 'gallery', Component: Gallery },
+  { id: 'video', Component: VideoSection },
   { id: 'visit', Component: Visit },
   { id: 'notice', Component: NoticeSection },
   { id: 'experience', Component: () => <Suspense fallback={<div className="h-screen bg-espresso" />}><CausticsScene /></Suspense> },

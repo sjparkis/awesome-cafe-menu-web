@@ -12,6 +12,8 @@ import { AdminMenu } from '@/pages/admin/AdminMenu'
 import { AdminGallery } from '@/pages/admin/AdminGallery'
 import { AdminSettings } from '@/pages/admin/AdminSettings'
 import { AdminNotice } from '@/pages/admin/AdminNotice'
+import { AdminVideos } from '@/pages/admin/AdminVideos'
+import { AdminCertifications } from '@/pages/admin/AdminCertifications'
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
       { path: 'menu', element: <AdminMenu /> },
       { path: 'gallery', element: <AdminGallery /> },
       { path: 'notice', element: <AdminNotice /> },
+      { path: 'videos', element: <AdminVideos /> },
+      { path: 'certifications', element: <AdminCertifications /> },
       { path: 'settings', element: <AdminSettings /> },
     ],
   },
