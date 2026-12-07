@@ -25,8 +25,10 @@ export function AdminMenu() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   const startEdit = (item: MenuItem) => {
+    setSaveError(null)
     setForm({
       name: item.name,
       description: item.description ?? '',
@@ -49,6 +51,7 @@ export function AdminMenu() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
+    setSaveError(null)
     const payload = {
       name: form.name.trim(),
       description: form.description.trim() || null,
@@ -58,28 +61,27 @@ export function AdminMenu() {
       is_available: form.is_available,
       flavor_tags: form.flavor_tags,
     }
-    if (editingId) {
-      await supabase.from('menu_items').update(payload).eq('id', editingId)
-    } else {
-      await supabase.from('menu_items').insert(payload)
-    }
+    const { error } = editingId
+      ? await supabase.from('menu_items').update(payload).eq('id', editingId)
+      : await supabase.from('menu_items').insert(payload)
     setSaving(false)
+    if (error) { setSaveError(error.message); return }
     resetForm()
     refetch()
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this item?')) return
-    await supabase.from('menu_items').delete().eq('id', id)
-    refetch()
+    const { error } = await supabase.from('menu_items').delete().eq('id', id)
+    if (!error) refetch()
   }
 
   const handleToggle = async (item: MenuItem) => {
-    await supabase
+    const { error } = await supabase
       .from('menu_items')
       .update({ is_available: !item.is_available })
       .eq('id', item.id)
-    refetch()
+    if (!error) refetch()
   }
 
   return (
@@ -171,6 +173,7 @@ export function AdminMenu() {
               )}
             </div>
           </div>
+          {saveError && <p className="text-xs text-red-500">{saveError}</p>}
           <div className="flex gap-3">
             <Button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
             <Button type="button" variant="ghost" onClick={resetForm}>Cancel</Button>

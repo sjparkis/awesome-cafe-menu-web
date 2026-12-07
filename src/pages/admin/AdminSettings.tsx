@@ -39,6 +39,7 @@ export function AdminSettings() {
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -53,8 +54,10 @@ export function AdminSettings() {
       key,
       value: getValue(key),
     }))
-    await supabase.from('cafe_info').upsert(upserts)
+    const { error } = await supabase.from('cafe_info').upsert(upserts)
     setSaving(false)
+    if (error) { setSaveError(error.message); return }
+    setSaveError(null)
     setSaved(true)
     setDraft({})
     refetch()
@@ -199,6 +202,7 @@ export function AdminSettings() {
               )}
             </div>
           ))}
+          {saveError && <p className="text-xs text-red-500 mb-2">{saveError}</p>}
           <div className="flex items-center gap-3 pt-2">
             <Button onClick={handleSave} disabled={saving}>
               {saving ? 'Saving...' : 'Save Changes'}

@@ -16,7 +16,8 @@ export function ImageUpload({ onUpload, bucket, currentUrl }: ImageUploadProps) 
     if (!file) return
     setUploading(true)
     setError(null)
-    const path = `${Date.now()}-${file.name}`
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'bin'
+    const path = `${Date.now()}.${ext}`
     const { data, error } = await supabase.storage.from(bucket).upload(path, file)
     if (error) {
       setError(error.message)
