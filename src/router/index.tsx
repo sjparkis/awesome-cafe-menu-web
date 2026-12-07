@@ -14,6 +14,9 @@ import { AdminSettings } from '@/pages/admin/AdminSettings'
 import { AdminNotice } from '@/pages/admin/AdminNotice'
 import { AdminVideos } from '@/pages/admin/AdminVideos'
 import { AdminCertifications } from '@/pages/admin/AdminCertifications'
+import { AdminStory } from '@/pages/admin/AdminStory'
+import { Story } from '@/pages/Story'
+import { StoryDetail } from '@/pages/StoryDetail'
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +25,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <MainPage /> },
       { path: 'notice/:id', element: <NoticeDetail /> },
+      { path: 'story', element: <Story /> },
+      { path: 'story/:slug', element: <StoryDetail /> },
     ],
   },
   { path: '/slideshow', element: <Slideshow /> },
@@ -41,6 +46,7 @@ export const router = createBrowserRouter([
       { path: 'notice', element: <AdminNotice /> },
       { path: 'videos', element: <AdminVideos /> },
       { path: 'certifications', element: <AdminCertifications /> },
+      { path: 'story', element: <AdminStory /> },
       { path: 'settings', element: <AdminSettings /> },
     ],
   },

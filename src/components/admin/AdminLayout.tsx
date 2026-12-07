@@ -10,6 +10,7 @@ const NAV = [
   { to: '/admin/notice', label: 'Notice' },
   { to: '/admin/videos', label: 'Videos' },
   { to: '/admin/certifications', label: 'Certifications' },
+  { to: '/admin/story', label: 'Story' },
   { to: '/admin/settings', label: 'Settings' },
 ]
 
