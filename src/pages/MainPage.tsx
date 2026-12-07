@@ -10,6 +10,7 @@ import { useCafeInfo } from '@/hooks/useCafeInfo'
 import { FlavorWheel } from '@/components/flavor/FlavorWheel'
 import { useNotices } from '@/hooks/useNotices'
 import { VideoSection } from '@/components/video/VideoSection'
+import { usePosts } from '@/hooks/usePosts'
 
 const CausticsScene = lazy(() =>
   import('@/components/caustics/CausticsScene').then(m => ({ default: m.CausticsScene }))
@@ -28,6 +29,73 @@ function FlavorWheelSection() {
         <div className="flex justify-center">
           <FlavorWheel size={640} />
         </div>
+      </div>
+    </section>
+  )
+}
+
+function StorySection() {
+  const { posts, loading } = usePosts(3)
+
+  if (!loading && posts.length === 0) return null
+
+  return (
+    <section className="py-24 bg-espresso/[0.03]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="flex items-end justify-between mb-10">
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-terracotta mb-2">STORY</p>
+            <h2 className="text-4xl font-bold text-espresso">Stories</h2>
+          </div>
+          <Link
+            to="/story"
+            className="text-xs tracking-widest text-espresso/40 hover:text-espresso transition-colors uppercase border-b border-espresso/20 pb-0.5"
+          >
+            모두 보기 →
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid md:grid-cols-3 gap-8">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="space-y-3">
+                <div className="aspect-[16/9] bg-espresso/5 animate-pulse" />
+                <div className="h-4 w-2/3 bg-espresso/5 animate-pulse" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-8">
+            {posts.map(post => (
+              <Link key={post.id} to={`/story/${post.slug}`} className="group block">
+                <div className="aspect-[16/9] overflow-hidden mb-4 bg-espresso/5">
+                  {post.cover_image_url ? (
+                    <img
+                      src={post.cover_image_url}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex items-end justify-start p-4"
+                      style={{ background: 'linear-gradient(135deg, #2C1A0E 0%, #4a2e1a 50%, #C4612A 100%)' }}
+                    >
+                      <span className="text-cream/30 text-xs font-bold tracking-[0.3em]">AWESOME</span>
+                    </div>
+                  )}
+                </div>
+                {post.category && (
+                  <p className="text-[10px] font-bold tracking-widest text-terracotta mb-1.5">
+                    {post.category.toUpperCase()}
+                  </p>
+                )}
+                <h3 className="text-base font-bold text-espresso leading-snug group-hover:text-terracotta transition-colors">
+                  {post.title}
+                </h3>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )
@@ -85,6 +153,7 @@ const SECTIONS = [
   { id: 'flavorwheel', Component: FlavorWheelSection },
   { id: 'gallery', Component: Gallery },
   { id: 'video', Component: VideoSection },
+  { id: 'story', Component: StorySection },
   { id: 'visit', Component: Visit },
   { id: 'notice', Component: NoticeSection },
   { id: 'experience', Component: () => <Suspense fallback={<div className="h-screen bg-espresso" />}><CausticsScene /></Suspense> },
