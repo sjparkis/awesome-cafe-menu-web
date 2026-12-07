@@ -10,6 +10,7 @@ export function AdminCategories() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editName, setEditName] = useState('')
   const [saving, setSaving] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const refresh = () => window.location.reload()
 
@@ -17,32 +18,40 @@ export function AdminCategories() {
     e.preventDefault()
     if (!newName.trim()) return
     setSaving(true)
-    await supabase
+    setActionError(null)
+    const { error } = await supabase
       .from('categories')
       .insert({ name: newName.trim(), display_order: categories.length })
-    setNewName('')
     setSaving(false)
+    if (error) { setActionError(error.message); return }
+    setNewName('')
     refresh()
   }
 
   const handleEdit = async (cat: Category) => {
     if (!editName.trim()) return
     setSaving(true)
-    await supabase.from('categories').update({ name: editName.trim() }).eq('id', cat.id)
-    setEditingId(null)
+    setActionError(null)
+    const { error } = await supabase.from('categories').update({ name: editName.trim() }).eq('id', cat.id)
     setSaving(false)
+    if (error) { setActionError(error.message); return }
+    setEditingId(null)
     refresh()
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('Delete this category?')) return
-    await supabase.from('categories').delete().eq('id', id)
+    setActionError(null)
+    const { error } = await supabase.from('categories').delete().eq('id', id)
+    if (error) { setActionError(error.message); return }
     refresh()
   }
 
   return (
     <div>
       <h1 className="text-2xl font-bold text-espresso mb-8">Categories</h1>
+
+      {actionError && <p className="text-xs text-red-500 mb-4">{actionError}</p>}
 
       <form onSubmit={handleAdd} className="flex gap-3 mb-8">
         <input

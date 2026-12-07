@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import type { MenuItem } from '@/lib/types'
 import { useCategories } from '@/hooks/useCategories'
@@ -25,6 +25,9 @@ export function Menu() {
   const { items, loading: itemsLoading } = useMenu(activeCategoryId)
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [showAll, setShowAll] = useState(false)
+
+  useEffect(() => { setShowAll(false) }, [activeCategoryId])
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-16">
@@ -77,16 +80,28 @@ export function Menu() {
       ) : (
         <>
           {viewMode === 'grid' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {items.map(item => (
-                <MenuCard key={item.id} item={item} onClick={setSelectedItem} />
-              ))}
-              {items.length === 0 && (
-                <p className="text-espresso/40 col-span-full py-16 text-center">
-                  No items in this category.
-                </p>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {(showAll ? items : items.slice(0, 6)).map(item => (
+                  <MenuCard key={item.id} item={item} onClick={setSelectedItem} />
+                ))}
+                {items.length === 0 && (
+                  <p className="text-espresso/40 col-span-full py-16 text-center">
+                    No items in this category.
+                  </p>
+                )}
+              </div>
+              {items.length > 6 && !showAll && (
+                <div className="flex justify-center mt-10">
+                  <button
+                    onClick={() => setShowAll(true)}
+                    className="px-8 py-3 border border-espresso/30 text-espresso text-sm tracking-widest hover:border-espresso transition-colors"
+                  >
+                    더보기 ({items.length - 6}개 더)
+                  </button>
+                </div>
               )}
-            </div>
+            </>
           )}
 
           {viewMode === 'coverflow-vanilla' && (

@@ -43,13 +43,17 @@ export function AdminNotice() {
   const [editing, setEditing] = useState<Notice | null | 'new'>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const openNew = () => {
+    setSaveError(null)
     setForm(EMPTY_FORM)
     setEditing('new')
   }
 
   const openEdit = (notice: Notice) => {
+    setSaveError(null)
     setForm({
       title: notice.title,
       content: notice.content,
@@ -80,26 +84,27 @@ export function AdminNotice() {
       expires_at: form.expires_at ? new Date(form.expires_at).toISOString() : null,
     }
 
-    if (editing === 'new') {
-      await supabase.from('notices').insert(payload)
-    } else if (editing) {
-      await supabase.from('notices').update(payload).eq('id', (editing as Notice).id)
-    }
+    const { error } = editing === 'new'
+      ? await supabase.from('notices').insert(payload)
+      : await supabase.from('notices').update(payload).eq('id', (editing as Notice).id)
 
     setSaving(false)
+    if (error) { setSaveError(error.message); return }
     closeEdit()
     refetch()
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('공지사항을 삭제할까요?')) return
-    await supabase.from('notices').delete().eq('id', id)
-    refetch()
+    setActionError(null)
+    const { error } = await supabase.from('notices').delete().eq('id', id)
+    if (error) setActionError(error.message)
+    else refetch()
   }
 
   const toggleField = async (notice: Notice, field: 'is_active' | 'is_pinned' | 'is_banner') => {
-    await supabase.from('notices').update({ [field]: !notice[field] }).eq('id', notice.id)
-    refetch()
+    const { error } = await supabase.from('notices').update({ [field]: !notice[field] }).eq('id', notice.id)
+    if (!error) refetch()
   }
 
   const preview = BANNER_PREVIEW[form.banner_color] ?? BANNER_PREVIEW.espresso
@@ -222,6 +227,7 @@ export function AdminNotice() {
             </div>
           )}
 
+          {saveError && <p className="text-xs text-red-500 mt-2">{saveError}</p>}
           <div className="flex gap-3 justify-end pt-2">
             <button
               onClick={closeEdit}
@@ -253,6 +259,8 @@ export function AdminNotice() {
           + 새 공지 작성
         </button>
       </div>
+
+      {actionError && <p className="text-xs text-red-500 mb-4">{actionError}</p>}
 
       {loading ? (
         <div className="space-y-3">

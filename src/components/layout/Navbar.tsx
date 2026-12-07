@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 const NAV_LINKS: { id: string; label: string; type: 'section' | 'page'; href?: string }[] = [
-  { id: 'menu',    label: 'MENU',    type: 'section' },
   { id: 'about',   label: 'ABOUT',   type: 'section' },
+  { id: 'menu',    label: 'MENU',    type: 'section' },
   { id: 'gallery', label: 'GALLERY', type: 'section' },
   { id: 'story',   label: 'STORY',   type: 'page', href: '/story' },
   { id: 'visit',   label: 'VISIT',   type: 'section' },
