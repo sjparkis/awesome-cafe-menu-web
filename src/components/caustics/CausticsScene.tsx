@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, Component } from 'react'
+import type { ReactNode, ErrorInfo } from 'react'
 import { easing } from 'maath'
 import { Canvas, useFrame, type ThreeElements } from '@react-three/fiber'
 import {
@@ -34,6 +35,18 @@ type GLTFResult = GLTF & {
     straw_1: THREE.MeshStandardMaterial
     'draifrawer_u1_v1.001': THREE.MeshStandardMaterial
     ForkAndKnivesSet001_1K: THREE.MeshStandardMaterial
+  }
+}
+
+function isWebGLAvailable(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    )
+  } catch {
+    return false
   }
 }
 
@@ -162,10 +175,59 @@ const LS: React.CSSProperties = {
   zIndex: 10,
 }
 
+function CausticsLetters() {
+  return (
+    <>
+      <span style={{ ...LS, top: '-0.12em', left: '-0.05em' }}>T</span>
+      <span style={{ ...LS, top: '-0.12em', left: '20vw' }}>H</span>
+      <span style={{ ...LS, top: '-0.12em', left: '52vw' }}>A</span>
+      <span style={{ ...LS, top: '36%', left: '-0.05em' }}>N</span>
+      <span style={{ ...LS, bottom: '-0.12em', right: '22vw' }}>K</span>
+      <span style={{ ...LS, bottom: '-0.12em', right: '-0.05em' }}>S</span>
+    </>
+  )
+}
+
+function CausticsFallback() {
+  return (
+    <div className="relative w-full overflow-hidden bg-espresso/5" style={{ height: '100vh' }}>
+      <CausticsLetters />
+      <div className="absolute bottom-10 left-10 pointer-events-none select-none" style={{ zIndex: 20, color: '#2C2C2C' }}>
+        <p className="text-sm leading-relaxed opacity-60 italic">
+          Coffee, which makes the politician wise,<br />
+          And see through all things with his half-shut eyes.
+        </p>
+        <p className="text-xs opacity-40 mt-2 tracking-widest not-italic">
+          — ALEXANDER POPE, THE RAPE OF THE LOCK
+        </p>
+      </div>
+    </div>
+  )
+}
+
+class CausticsErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError(_: Error) {
+    return { hasError: true }
+  }
+
+  componentDidCatch(_: Error, __: ErrorInfo) {}
+
+  render() {
+    if (this.state.hasError) return <CausticsFallback />
+    return this.props.children
+  }
+}
+
 export function CausticsScene() {
   const [perfSucks, degrade] = useState(false)
   const [visible, setVisible] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [webglSupported] = useState(() => isWebGLAvailable())
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -180,62 +242,58 @@ export function CausticsScene() {
     return () => observer.disconnect()
   }, [])
 
+  if (!webglSupported) return <CausticsFallback />
+
   return (
-    <div ref={containerRef} className="relative w-full overflow-hidden" style={{ height: '100vh' }}>
-      {/* T → P: 상단 왼쪽 블리드 */}
-      <span style={{ ...LS, top: '-0.12em', left: '-0.05em' }}>T</span>
-      {/* H → M: 상단 20vw */}
-      <span style={{ ...LS, top: '-0.12em', left: '20vw' }}>H</span>
-      {/* A → N: 상단 52vw */}
-      <span style={{ ...LS, top: '-0.12em', left: '52vw' }}>A</span>
-      {/* N → D: 왼쪽 중단 */}
-      <span style={{ ...LS, top: '36%', left: '-0.05em' }}>N</span>
-      {/* K → R: 하단 오른쪽 */}
-      <span style={{ ...LS, bottom: '-0.12em', right: '22vw' }}>K</span>
-      {/* S → S: 하단 오른쪽 끝 블리드 */}
-      <span style={{ ...LS, bottom: '-0.12em', right: '-0.05em' }}>S</span>
+    <CausticsErrorBoundary>
+      <div ref={containerRef} className="relative w-full overflow-hidden" style={{ height: '100vh' }}>
+        <CausticsLetters />
 
-      <Canvas
-        shadows
-        dpr={[1, perfSucks ? 1.5 : 2]}
-        camera={{ position: [20, 0.9, 20], fov: 26 }}
-        eventSource={mounted ? containerRef.current ?? undefined : undefined}
-        eventPrefix="client"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0 }}
-      >
-        <PerformanceMonitor onDecline={() => degrade(true)} />
-        <group position={[0, -0.5, 0]} rotation={[0, -0.75, 0]}>
-          <Scene visible={visible} />
-          <AccumulativeShadows
-            frames={100}
-            alphaTest={0.75}
-            opacity={0.8}
-            color="red"
-            scale={20}
-            position={[0, -0.005, 0]}
-          >
-            <RandomizedLight
-              amount={8}
-              radius={6}
-              ambient={0.5}
-              intensity={Math.PI}
-              position={[-1.5, 2.5, -2.5]}
-              bias={0.001}
-            />
-          </AccumulativeShadows>
-        </group>
-        <Env perfSucks={perfSucks} />
-      </Canvas>
+        <Canvas
+          shadows
+          dpr={[1, perfSucks ? 1.5 : 2]}
+          camera={{ position: [20, 0.9, 20], fov: 26 }}
+          eventSource={mounted ? containerRef.current ?? undefined : undefined}
+          eventPrefix="client"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 0 }}
+          onCreated={({ gl }) => {
+            gl.debug.checkShaderErrors = false
+          }}
+        >
+          <PerformanceMonitor onDecline={() => degrade(true)} />
+          <group position={[0, -0.5, 0]} rotation={[0, -0.75, 0]}>
+            <Scene visible={visible} />
+            <AccumulativeShadows
+              frames={100}
+              alphaTest={0.75}
+              opacity={0.8}
+              color="red"
+              scale={20}
+              position={[0, -0.005, 0]}
+            >
+              <RandomizedLight
+                amount={8}
+                radius={6}
+                ambient={0.5}
+                intensity={Math.PI}
+                position={[-1.5, 2.5, -2.5]}
+                bias={0.001}
+              />
+            </AccumulativeShadows>
+          </group>
+          <Env perfSucks={perfSucks} />
+        </Canvas>
 
-      <div className="absolute bottom-10 left-10 pointer-events-none select-none" style={{ zIndex: 20, color: '#2C2C2C' }}>
-        <p className="text-sm leading-relaxed opacity-60 italic">
-          Coffee, which makes the politician wise,<br />
-          And see through all things with his half-shut eyes.
-        </p>
-        <p className="text-xs opacity-40 mt-2 tracking-widest not-italic">
-          — ALEXANDER POPE, THE RAPE OF THE LOCK
-        </p>
+        <div className="absolute bottom-10 left-10 pointer-events-none select-none" style={{ zIndex: 20, color: '#2C2C2C' }}>
+          <p className="text-sm leading-relaxed opacity-60 italic">
+            Coffee, which makes the politician wise,<br />
+            And see through all things with his half-shut eyes.
+          </p>
+          <p className="text-xs opacity-40 mt-2 tracking-widest not-italic">
+            — ALEXANDER POPE, THE RAPE OF THE LOCK
+          </p>
+        </div>
       </div>
-    </div>
+    </CausticsErrorBoundary>
   )
 }
