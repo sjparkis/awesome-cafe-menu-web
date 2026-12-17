@@ -50,7 +50,7 @@ export function AdminSettings() {
 
   const handleSave = async () => {
     setSaving(true)
-    const upserts = [...FIELDS, { key: 'scroll_direction' }, ...SLIDESHOW2_KEYS.map(key => ({ key }))].map(({ key }) => ({
+    const upserts = [...FIELDS, { key: 'scroll_direction' }, { key: 'christmas_enabled' }, { key: 'snow_enabled' }, ...SLIDESHOW2_KEYS.map(key => ({ key }))].map(({ key }) => ({
       key,
       value: getValue(key),
     }))
@@ -66,7 +66,16 @@ export function AdminSettings() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-espresso mb-8">Settings</h1>
+      <div className="sticky top-0 z-10 bg-cream -mx-4 md:-mx-8 px-4 md:px-8 py-4 mb-6 flex items-center justify-between border-b border-espresso/10">
+        <h1 className="text-2xl font-bold text-espresso">Settings</h1>
+        <div className="flex items-center gap-3">
+          {saveError && <p className="text-xs text-red-500">{saveError}</p>}
+          {saved && <span className="text-green-600 text-sm">Saved!</span>}
+          <Button onClick={handleSave} disabled={saving || loading}>
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+      </div>
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -183,6 +192,33 @@ export function AdminSettings() {
           </div>
 
           <hr className="border-espresso/10" />
+
+          {/* 크리스마스 시즌 */}
+          <div>
+            <p className="text-xs font-semibold text-espresso/60 mb-4">Christmas Season</p>
+            <div className="space-y-3">
+              <label className="flex items-center justify-between cursor-pointer">
+                <span className="text-sm text-espresso">산타 캐릭터 GIF 표시</span>
+                <div
+                  onClick={() => setDraft(d => ({ ...d, christmas_enabled: getValue('christmas_enabled') === 'true' ? 'false' : 'true' }))}
+                  className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${getValue('christmas_enabled') === 'true' ? 'bg-terracotta' : 'bg-espresso/20'}`}
+                >
+                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${getValue('christmas_enabled') === 'true' ? 'translate-x-5' : ''}`} />
+                </div>
+              </label>
+              <label className="flex items-center justify-between cursor-pointer">
+                <span className="text-sm text-espresso">눈 내리는 효과</span>
+                <div
+                  onClick={() => setDraft(d => ({ ...d, snow_enabled: getValue('snow_enabled') === 'true' ? 'false' : 'true' }))}
+                  className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer ${getValue('snow_enabled') === 'true' ? 'bg-terracotta' : 'bg-espresso/20'}`}
+                >
+                  <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${getValue('snow_enabled') === 'true' ? 'translate-x-5' : ''}`} />
+                </div>
+              </label>
+            </div>
+          </div>
+          <hr className="border-espresso/10" />
+
           {FIELDS.map(({ key, label }) => (
             <div key={key}>
               <label className="block text-xs font-semibold text-espresso/60 mb-1.5">{label}</label>
@@ -202,13 +238,6 @@ export function AdminSettings() {
               )}
             </div>
           ))}
-          {saveError && <p className="text-xs text-red-500 mb-2">{saveError}</p>}
-          <div className="flex items-center gap-3 pt-2">
-            <Button onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
-            </Button>
-            {saved && <span className="text-green-600 text-sm">Saved!</span>}
-          </div>
         </div>
       )}
     </div>
