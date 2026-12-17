@@ -27,6 +27,7 @@ export function Home() {
             style={{ animation: 'march 18s linear infinite' }}
           />
         )}
+
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <h1 className="font-light text-cream tracking-widest">
             <span className="block text-[9vw] leading-none">Awesome</span>

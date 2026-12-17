@@ -97,6 +97,7 @@ function CertificationCarousel({ items }: { items: Certification[] }) {
 export function About() {
   const { info, loading } = useCafeInfo()
   const { certifications, loading: certLoading } = useCertifications()
+  const showChristmas = info.christmas_enabled === 'true'
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-16">
@@ -133,12 +134,20 @@ export function About() {
                 </cite>
               </blockquote>
             </div>
-            <div className="aspect-square overflow-hidden">
-              <img
-                src="/about-hero.avif"
-                alt="Awesome Roasters"
-                className="w-full h-full object-cover"
-              />
+            <div className="aspect-square overflow-hidden flex items-center justify-center bg-espresso/5">
+              {showChristmas ? (
+                <img
+                  src="/christmas-tree.gif"
+                  alt="크리스마스 트리"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <img
+                  src="/about-hero.avif"
+                  alt="Awesome Roasters"
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
           </div>
 
