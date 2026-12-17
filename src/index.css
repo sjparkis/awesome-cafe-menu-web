@@ -4,6 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes march {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(100vw); }
+}
+
 @layer base {
   body {
     @apply bg-cream text-espresso font-sans;

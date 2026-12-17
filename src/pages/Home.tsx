@@ -6,6 +6,7 @@ function scrollTo(id: string) {
 
 export function Home() {
   const { info } = useCafeInfo()
+  const showChristmas = info.christmas_enabled === 'true'
 
   return (
     <>
@@ -18,6 +19,14 @@ export function Home() {
           }}
         />
         <div className="absolute inset-0 bg-black/60" />
+        {showChristmas && (
+          <img
+            src="/christmas-character.gif"
+            alt="크리스마스 캐릭터"
+            className="absolute top-28 h-28 md:h-36 w-auto object-contain z-20"
+            style={{ animation: 'march 18s linear infinite' }}
+          />
+        )}
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
           <h1 className="font-light text-cream tracking-widest">
             <span className="block text-[9vw] leading-none">Awesome</span>
