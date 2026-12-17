@@ -103,12 +103,25 @@ function StorySection() {
 
 function NoticeSection() {
   const { notices, loading } = useNotices()
+  const { info } = useCafeInfo()
+  const showChristmas = info.christmas_enabled === 'true'
 
   return (
     <section className="py-24 bg-cream">
       <div className="max-w-7xl mx-auto px-6">
-        <p className="text-xs font-semibold tracking-widest text-terracotta mb-2">NOTICES</p>
-        <h2 className="text-4xl font-bold text-espresso mb-10">Updates</h2>
+        <div className="flex items-end justify-between mb-10">
+          <div>
+            <p className="text-xs font-semibold tracking-widest text-terracotta mb-2">NOTICES</p>
+            <h2 className="text-4xl font-bold text-espresso">Updates</h2>
+          </div>
+          {showChristmas && (
+            <img
+              src="/christmas-coffee.gif"
+              alt="크리스마스 캐릭터"
+              className="h-36 md:h-44 w-auto object-contain"
+            />
+          )}
+        </div>
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
